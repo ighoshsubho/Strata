@@ -115,6 +115,13 @@ set_target_properties(strata-inkling-vit-check PROPERTIES CUDA_STANDARD 20 CUDA_
 target_compile_options(strata-inkling-vit-check PRIVATE $<$<COMPILE_LANGUAGE:CUDA>:--expt-relaxed-constexpr>)
 target_link_libraries(strata-inkling-vit-check PRIVATE strata_inkling_core CUDA::cudart CUDA::cublas)
 
+# Opt-in training-free loop speculation benchmark & parity harness (WaveFront, LoopSpec, LoopSkim, LoopFill); not part of the release build
+add_executable(strata-inkling-loop-spec-bench EXCLUDE_FROM_ALL "${CMAKE_CURRENT_SOURCE_DIR}/ink_loop_spec_bench.cu")
+target_include_directories(strata-inkling-loop-spec-bench PRIVATE ${_ink_cuda_inc})
+set_target_properties(strata-inkling-loop-spec-bench PROPERTIES CUDA_STANDARD 20 CUDA_STANDARD_REQUIRED ON CUDA_ARCHITECTURES "${_ink_main_archs}" CUDA_RUNTIME_LIBRARY Shared)
+target_compile_options(strata-inkling-loop-spec-bench PRIVATE $<$<COMPILE_LANGUAGE:CUDA>:--expt-relaxed-constexpr>)
+target_link_libraries(strata-inkling-loop-spec-bench PRIVATE strata_inkling_cuda strata_inkling_core CUDA::cudart CUDA::cublas)
+
 # The tensor-core split-K attention on the K8V8 / K8V4 caches (ink_attn_tc.cuh) against the old kernel on the same bytes: 32K / 128K / 262K, M = 1 and 12, the V amax > 14 saturation case,
 # FP16 / FP8 as the untouched-path guard; plus the three switch gates (K8V8 / K8V4 opt-in, MIN_CTX). A GPU test: 77 (skipped) without a CUDA device or below sm_80.
 if(STRATA_BUILD_TESTS)
